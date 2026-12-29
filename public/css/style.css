@@ -277,3 +277,4 @@ footer small {
     transition: none !important;
   }
 }
+.static-notice,.static-note{background:#e8eee8;border:1px solid #cadacc;border-radius:16px;padding:20px;margin:20px 0}.static-notice h2{font:500 28px var(--serif);margin:0 0 12px}.static-notice .stay-cta{display:inline-flex;margin-top:12px;padding:12px 24px}.stay-card[hidden]{display:none!important}
