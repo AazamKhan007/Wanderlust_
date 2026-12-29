@@ -1,0 +1,9 @@
+<% layout('/layouts/boilerplate') %>
+<section class="paper">
+<h1><%=listing?'Edit your stay':'List your stay'%></h1>
+<form method="post" action="/listings<%=listing?'/'+listing.id+'?_method=PUT':''%>">
+<% for(const [key,label] of Object.entries({title:'Property name',location:'City or region',country:'Country',price:'Nightly rate (₹)',capacity:'Maximum guests'})){ %>
+<label><%=label%><input required name="listing[<%=key%>]" value="<%=listing?.[key]%>" <%-['price','capacity'].includes(key)?'type="number" min="1" max="'+(key==='price'?10000000:8)+'"':''%>></label><% } %>
+<label>Description<textarea required rows="4" name="listing[description]"><%=listing?.description%></textarea></label>
+<label>Photo URL (HTTPS)<input required type="url" pattern="https://.+" name="listing[image]" value="<%=listing?.image.url%>"></label>
+<button>Save stay</button></form></section>

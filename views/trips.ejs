@@ -1,0 +1,20 @@
+<% layout('/layouts/boilerplate') %>
+<section class="paper">
+<h1><%=review?'Review your stay':'My trips'%></h1>
+<% if(query.confirmed && trips.length){ %><p role="status">Your demo booking is confirmed.</p><% } %>
+<% if(!trips.length){ %><a href="/listings">Find your first stay →</a><% } %>
+<% for(const t of trips){ %>
+<article><img src="<%=t.image%>" alt="">
+<h2><a href="/listings/<%=t.listing%>"><%=t.title%></a></h2>
+<p><%=t.location%> · <%=t.guests%> guest<%=t.guests>1?'s':''%></p>
+<p><%=t.checkin%> → <%=t.checkout%></p>
+<p><%=t.nights.length%> night(s) · <b>₹<%=t.total.toLocaleString('en-IN')%> total</b></p>
+<% if(review){ %>
+<form method="post" action="/listings/<%=t.listing%>/reserve">
+<% for(const field of ['checkin','checkout','guests','total']){ %>
+<input type="hidden" name="<%=field%>" value="<%=t[field]%>"><% } %>
+<small>Demo reservation only. No payment or real stay is involved. Cancel from My trips through your arrival date (UTC).</small>
+<button>Confirm demo booking</button></form>
+<% } else if(t.checkin>=new Date().toISOString().slice(0,10)){ %>
+<form method="post" action="/trips/<%=t.id%>/cancel" onsubmit="return confirm('Cancel this trip?')"><button>Cancel booking</button></form>
+<% } %></article><% } %></section>

@@ -1,35 +1,57 @@
-<% layout("/layouts/boilerplate") %>
-<!-- <body> -->
-<h3>All Listings</h3>
-<!-- <form method="GET" action="/listings/new">
-    <button>Create New Listing</button>
-  </form> -->
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1"> 
-  <% for(let listing of allListings) { %>
-  <a href="/listings/<%=listing._id%>" class="listing-link">
-    <div class="card">
-      <i class="fa-solid fa-heart" id="heart3"></i>
-      <i class="fa-regular fa-heart" id="heart1"></i>
-      <i class="fa-solid fa-heart" id="heart2"></i>
-      <img
-        src="<%= listing.image.url %>"
-        class="card-img-top"
-        alt="listing_image"
-        style="height: 20rem"
-      />
-      <div class="card-body">
-        <p class="card-text">
-          <b><%= listing.title %></b>
-          <br />
-          <div class="card-text-bottom">
-          <div>&#8377;<%= listing.price.toLocaleString("en-IN") %> for 1 night</div>
-          <div><i class="fa-solid fa-map-pin" id="location"></i><%= listing.country
-          %></div>
-          </div>
-        </p>
-      </div>
+<% layout('/layouts/boilerplate') %>
+<section class="wrap browse" <%= saved ? 'data-saved-page' : '' %>>
+  <% if (path === '/host') { %>
+    <h1>My listings</h1>
+    <div class="browse-tools">
+      <span><%= allListings.length %> <%= allListings.length === 1 ? 'stay' : 'stays' %></span>
+      <a href="/listings/new" class="browse-submit">Add a stay</a>
     </div>
-  </a>
+    <% if (!allListings.length) { %>
+      <p>Add your first property to start hosting.</p>
+    <% } %>
+  <% } else if (saved) { %>
+    <h1>Saved stays</h1>
+    <p>Stays you’ve saved in this browser.</p>
+    <noscript>Enable JavaScript to view your saved stays.</noscript>
+  <% } else { %>
+    <h1><%= query.q ? 'Stays in ' + query.q : 'Explore stays' %></h1>
+    <form class="browse-search" id="browse-search" action="/listings">
+      <label class="browse-destination">Destination
+        <input type="search" name="q" placeholder="Anywhere" value="<%= query.q %>" maxlength="120">
+      </label>
+      <label>Check-in
+        <input type="date" name="checkin" value="<%= query.checkin %>">
+      </label>
+      <label>Check-out
+        <input type="date" name="checkout" value="<%= query.checkout %>">
+      </label>
+      <label>Guests
+        <input type="number" name="guests" min="1" max="8" placeholder="Any" value="<%= query.guests %>">
+      </label>
+      <label>Max ₹ / night
+        <input type="number" name="maxPrice" min="1" placeholder="Any" value="<%= query.maxPrice %>">
+      </label>
+      <button class="browse-submit"><%- icon('search') %> Search</button>
+    </form>
+    <div class="browse-tools">
+      <span><%= allListings.length %> <%= allListings.length === 1 ? 'stay' : 'stays' %></span>
+      <% if (Object.values(query).some(Boolean)) { %><a href="/listings">Clear all</a><% } %>
+      <select aria-label="Sort stays" name="sort" form="browse-search">
+        <option value="">Featured</option>
+        <option value="asc" <%= query.sort === 'asc' ? 'selected' : '' %>>Price: low to high</option>
+        <option value="desc" <%= query.sort === 'desc' ? 'selected' : '' %>>Price: high to low</option>
+      </select>
+    </div>
   <% } %>
-</div>
-<!-- </body> -->
+  <div class="browse-grid">
+    <% for (const listing of allListings) { %>
+      <%- include('../includes/card', { listing }) %>
+    <% } %>
+  </div>
+  <div class="browse-empty" <%= saved || path === '/host' || allListings.length ? 'hidden' : '' %>>
+    <%- icon(saved ? 'heart' : 'search') %>
+    <h2><%= saved ? 'Your wishlist is empty' : 'No stays found' %></h2>
+    <p><%= saved ? 'Tap the heart on a stay to keep it here.' : 'Try another destination or adjust your filters.' %></p>
+    <a class="browse-submit" href="/listings">Explore all stays</a>
+  </div>
+</section>

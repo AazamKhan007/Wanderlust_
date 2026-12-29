@@ -1,0 +1,27 @@
+<%
+  const trip = new URLSearchParams()
+  for (const key of ['checkin', 'checkout', 'guests']) {
+    if (query[key]) trip.set(key, query[key])
+  }
+  const nights = (Date.parse(query.checkout) - Date.parse(query.checkin)) / 86400000
+  const place = [...new Set([listing.location, listing.country])].filter(Boolean).join(', ')
+%>
+<article class="stay-card" data-stay="<%= listing._id %>">
+  <a href="/listings/<%= listing._id %><%= trip.size ? '?' + trip : '' %>">
+    <div class="stay-card-photo">
+      <img loading="lazy" src="<%= photo(listing) %>" alt="<%= listing.title %>">
+    </div>
+    <p class="stay-location"><%- icon('map-pin') %><%= place %></p>
+    <h3><%= listing.title %></h3>
+    <div class="stay-meta">
+      <span><strong>₹<%= Number(listing.price).toLocaleString('en-IN') %></strong> / night</span>
+      <span><%- icon('users') %> <%= capacity(listing) %> guests</span>
+    </div>
+    <% if (Number.isInteger(nights) && nights > 1) { %>
+      <small>₹<%= (listing.price * nights).toLocaleString('en-IN') %> for <%= nights %> nights</small>
+    <% } %>
+  </a>
+  <button type="button" class="stay-save" data-save="<%= listing._id %>" aria-label="Save <%= listing.title %>" aria-pressed="false">
+    <%- icon('heart') %>
+  </button>
+</article>

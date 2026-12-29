@@ -1,0 +1,92 @@
+<% layout("/layouts/boilerplate")
+const featured = locations => locations.map(place => allListings.find(item => item.location === place)).filter(Boolean)
+const picks = allListings.slice(0,8)
+const destinations = featured(['Bali', 'New York City', 'Banff', 'Maldives'])
+const slides = [
+  {src: '/images/hero.jpg', label: 'Bali, Indonesia', q: 'Bali'},
+  ...featured(['Aspen', 'Mykonos']).map(item => ({src: photo(item), label: item.location + ', ' + item.country, q: item.location}))
+]
+const locationOptions = [...new Set(allListings.flatMap(item => [item.location, item.country]))].filter(Boolean).sort()
+%>
+<link rel="stylesheet" href="/css/home.css">
+<script src="/js/home.js" defer></script>
+<section class="escape" aria-label="Featured destinations">
+  <div class="escape-scenes">
+    <% slides.forEach(({src}, i) => { %>
+      <img src="<%= src %>" class="<%= i === 0 ? 'current' : '' %>" alt="" fetchpriority="<%= i === 0 ? 'high' : 'low' %>">
+    <% }) %>
+  </div>
+  <div class="wrap escape-inner">
+    <div class="escape-copy">
+      <p class="home-label">Curated stays worldwide</p>
+      <h1>Find your<br><em>perfect escape.</em></h1>
+      <p class="escape-sub">From secluded villas to mountain retreats, discover a stay to call your own.</p>
+    </div>
+    <div class="escape-controls">
+      <div aria-live="polite">
+        <% slides.forEach(({label, q}, i) => { %>
+          <a href="/listings?q=<%= encodeURIComponent(q) %>" <%= i ? 'hidden' : '' %>><%- icon('map-pin') %><%= label %></a>
+        <% }) %>
+      </div>
+      <% if (slides.length > 1) { %>
+        <button type="button" aria-label="Previous destination"><%- icon('arrow-left') %></button>
+        <button type="button" aria-label="Next destination"><%- icon('arrow-right') %></button>
+      <% } %>
+    </div>
+    <form class="stay-search" action="/listings" role="search">
+      <label>
+        <%- icon('map-pin') %>
+        <span>Destination</span>
+        <input type="text" name="q" placeholder="Where to?" autocomplete="off" list="places">
+        <datalist id="places">
+          <% locationOptions.forEach(place => { %><option value="<%= place %>"></option><% }) %>
+        </datalist>
+      </label>
+      <% for (const name of ['checkin', 'checkout']) { %>
+        <label>
+          <%- icon('calendar-days') %>
+          <span><%= name === 'checkin' ? 'Check-in' : 'Check-out' %></span>
+          <small aria-hidden="true">Add date</small>
+          <input type="date" name="<%= name %>" aria-label="<%= name === 'checkin' ? 'Check-in' : 'Check-out' %>">
+        </label>
+      <% } %>
+      <label>
+        <%- icon('users') %>
+        <span>Guests</span>
+        <select name="guests">
+          <option value="">Add guests</option>
+          <% for(let i=1; i<=8; i++){ %><option value="<%= i %>"><%= i %> guest<%= i>1 ? 's' : '' %></option><% } %>
+        </select>
+      </label>
+      <button type="submit"><%- icon('search') %> Search</button>
+    </form>
+  </div>
+</section>
+<section class="wrap home-picks" aria-label="Handpicked stays">
+  <div class="home-heading">
+    <div>
+      <p class="home-label">The WanderLust edit</p>
+      <h2>Handpicked stays</h2>
+    </div>
+    <a href="/listings">View all stays <%- icon('arrow-right') %></a>
+    <button aria-label="Previous stays" disabled><%- icon('arrow-left') %></button>
+    <button aria-label="Next stays"><%- icon('arrow-right') %></button>
+  </div>
+  <div class="pick-strip">
+    <% picks.forEach(listing => { %>
+      <%- include('includes/card', {listing}) %>
+    <% }) %>
+  </div>
+</section>
+<section id="destinations" class="wrap home-places" aria-label="Destinations">
+  <p class="home-label">Travel inspiration</p>
+  <h2>Explore destinations</h2>
+  <div>
+    <% destinations.forEach(item => { %>
+      <a href="/listings?q=<%= encodeURIComponent(item.location) %>">
+        <img src="<%= photo(item) %>" alt="" loading="lazy">
+        <span><%= item.location %> <%- icon('arrow-up-right') %></span>
+      </a>
+    <% }) %>
+  </div>
+</section>

@@ -1,0 +1,11 @@
+<% layout('/layouts/boilerplate'); const signup=path==='/signup' %>
+<section class="paper">
+<h1><%=signup?'Create an account':'Welcome back'%></h1>
+<form method="post">
+<input type="hidden" name="next" value="<%=next%>">
+<% if(signup){ %><label>Your name<input required name="name" maxlength="60" autocomplete="name"></label><% } %>
+<label>Email<input required type="email" name="email" autocomplete="email"></label>
+<label>Password<input required name="password" type="password" minlength="8" maxlength="128" placeholder="At least 8 characters" autocomplete="<%=signup?'new':'current'%>-password"></label>
+<button><%=signup?'Create account':'Sign in'%></button>
+<a href="/<%=signup?'login':'signup'%>?next=<%=encodeURIComponent(next)%>"><%=signup?'Already a member? Sign in':'New here? Create an account'%></a>
+</form></section>
